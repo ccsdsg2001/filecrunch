@@ -45,7 +45,7 @@ def _process_file[DataModel: BaseModel](  # pylint: disable=R0913, R0917
     record: DataModel | None = data_repo.load(file_id)
     if record is None or reparse:
         record = cast(DataModel, parse_file(parser_registry, file_path))
-        data_repo.dump(file_id, data=record)
+        data_repo.upsert(file_id, data=record)
 
     if not file_repo.exists(file_id):
         file_repo.dump(file_id, path=file_path)

@@ -129,6 +129,7 @@ test_data_processing() {
     cp data/sample/fake_bills/2024-*.pdf "$SMOKE_INPUT/"
     loud filecrunch --debug file process "$SMOKE_INPUT" # slow
     loud filecrunch file process "$SMOKE_INPUT" # fast
+    loud filecrunch file process --reparse "$SMOKE_INPUT" # reparse
 
     count=$(find "$(filecrunch admin show --path data)/files" -type f | wc -l)
     echo "\nNUMBER OF PERSISTED FILES $count\n"

@@ -140,17 +140,28 @@ class DataRepo[DataModel: BaseModel]:
         self.model_cls = model_cls
         self.table_cls = table_cls
 
-    def dump(self, file_id: str, data: DataModel) -> None:
-        """Write data from file to database."""
-
+    def _get_record_for(self, file_id: str, data: DataModel) -> DataBaseSchema:
         if not isinstance(data, self.model_cls):
             dtype = data.__class__.__name__
             raise StorageError(f"Wrong data type: {dtype}; expected {self.model_cls.__name__}")
 
-        record = self.table_cls(**data.model_dump() | {"fid": file_id})
+        return self.table_cls(**data.model_dump() | {"fid": file_id})
+
+    def dump(self, file_id: str, data: DataModel) -> None:
+        """Write data from file to database."""
+
+        record = self._get_record_for(file_id, data)
         Session = sessionmaker(bind=self.engine)  # pylint: disable=invalid-name
         with Session.begin() as session:  # pylint: disable=no-member
             session.add(record)
+
+    def upsert(self, file_id: str, data: DataModel) -> None:
+        """Insert or update file data in database."""
+
+        record = self._get_record_for(file_id, data)
+        Session = sessionmaker(bind=self.engine)  # pylint: disable=invalid-name
+        with Session.begin() as session:  # pylint: disable=no-member
+            session.merge(record)
 
     def load(self, file_id: str) -> DataModel | None:
         """Load file_id related information from database, returning None if missing."""
